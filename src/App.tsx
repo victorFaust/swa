@@ -19,6 +19,7 @@ const initialActivities: Activity[] = [
   { id: 'a7', name: 'Recognise someone who stays calm in situations', color: '#BB8FCE' },
   { id: 'a8', name: 'Appreciate someone who rescued your timeline', color: '#85C1E2' },
   { id: 'a9', name: 'Name someone who connects people across the team', color: '#FF9999' },
+  { id: 'a10', name: 'Sing a love song', color: '#FF69B4' },
   { id: 'm1', name: 'Mystery Gift', color: '#C39BD3', isMystery: true },
   { id: 'm2', name: 'Mystery Gift', color: '#C39BD3', isMystery: true },
   { id: 'tr1', name: 'Try Again', color: '#FFD700', isEmpty: true },
@@ -104,23 +105,42 @@ function App() {
         ctx.shadowBlur = 4
 
         const isRevealed = revealedIds.has(activity.id)
-        const shouldHide = (activity.isMystery && !isRevealed) || activity.isEmpty
-        const text = shouldHide ? '🎁' : activity.name
+        let displayIcon = ''
+        let displayText = ''
+
+        if (activity.isMystery && !isRevealed) {
+          displayIcon = '🎁'
+          displayText = ''
+        } else if (activity.isEmpty) {
+          displayIcon = '🔄'
+          displayText = ''
+        } else if (!isRevealed) {
+          // Use different icons for concealed activities based on index
+          const icons = ['💬', '⭐', '🤝', '🍽️', '💪', '🧘', '🛡️', '🤲', '🌉']
+          displayIcon = icons[index % icons.length]
+          displayText = ''
+        } else {
+          displayIcon = ''
+          displayText = activity.name
+        }
+
         const textX = radius - 20
         const textY = 5
 
-        if (shouldHide) {
+        if (displayIcon && !displayText) {
           ctx.font = 'bold 34px system-ui'
           ctx.textAlign = 'center'
           ctx.textBaseline = 'middle'
-          ctx.fillText(text, radius * 0.6, 0)
-        } else if (text.length > 12) {
-          const words = text.split(' ')
-          words.forEach((word, i) => {
-            ctx.fillText(word, textX, textY + i * 15)
-          })
-        } else {
-          ctx.fillText(text, textX, textY)
+          ctx.fillText(displayIcon, radius * 0.6, 0)
+        } else if (displayText) {
+          if (displayText.length > 12) {
+            const words = displayText.split(' ')
+            words.forEach((word, i) => {
+              ctx.fillText(word, textX, textY + i * 15)
+            })
+          } else {
+            ctx.fillText(displayText, textX, textY)
+          }
         }
 
         ctx.restore()
@@ -300,11 +320,17 @@ function App() {
                 ))}
               </div>
             )}
-            <h3>Selected Activity</h3>
-            <p className="result">{selectedActivity.name}</p>
+            <h3>🎉 You picked:</h3>
+            {selectedActivity.isMystery ? (
+              <p className="result">Mystery Gift Unlocked! 🎁</p>
+            ) : selectedActivity.isEmpty ? (
+              <p className="result">Try Again! 🔄</p>
+            ) : (
+              <p className="result">{selectedActivity.name}</p>
+            )}
             <p className="muted">Ready to give it a try?</p>
             <button className="primary-button" onClick={handleSpin}>
-              Spin Again
+              {activityPool.length > 0 ? 'Spin Again' : 'All Done! 🎉'}
             </button>
           </div>
         </div>
